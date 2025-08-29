@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Solar 3D - Documentário Completo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #0a0e17;
+            color: #e0e0e0;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(to bottom, #001122, #000511);
+            border-bottom: 1px solid #1a2a3a;
+            position: relative;
+            z-index: 20;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #4aa9e2, #9d4edd, #ff5560);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .header-subtitle {
+            font-size: 1.2rem;
+            color: #aaccee;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        #solar-system-container {
+            position: relative;
+            width: 100%;
+            height: 70vh;
+            overflow: hidden;
+            background: #000511;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 1px, transparent 1px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 1px),
+                radial-gradient(white, rgba(255,255,255,.1) 1px, transparent 1px);
+            background-size: 550px 550px, 350px 350px, 150px 150px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+        }
+        
+        #planet-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(5, 20, 40, 0.85);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 320px;
+            backdrop-filter: blur(10px);
+            z-index: 10;
+            border: 1px solid #2a4b6c;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+            transition: opacity 0.5s ease;
+        }
+        
+        #info-name {
+            color: #4aa9e2;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #9d4edd;
+            padding-bottom: 5px;
+        }
+        
+        #info-desc {
+            font-size: 1rem;
+            color: #ccddee;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .section-title {
+            font-size: 2.2rem;
+            margin-bottom: 40px;
+            text-align: center;
+            color: #4aa9e2;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(to right, #4aa9e2, #9d4edd);
+            margin: 15px auto;
+            border-radius: 2px;
+        }
+        
+        .intro-text {
+            text-align: center;
+            font-size: 1.2rem;
+            max-width: 900px;
+            margin: 0 auto 50px;
+            color: #aaccee;
+            line-height: 1.8;
+        }
+        
+        .planet-card {
+            background: linear-gradient(to right, #051322, #08203a);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 40px;
+            border: 1px solid #1a3a5a;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .planet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+        
+        .planet-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .planet-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            margin-right: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .planet-name {
+            font-size: 2rem;
+            color: #4aa9e2;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .planet-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        .planet-desc {
+            line-height: 1.7;
+            font-size: 1.1rem;
+        }
+        
+        .planet-desc p {
+            margin-bottom: 15px;
+        }
+        
+        .planet-facts {
+            background: rgba(10, 30, 50, 0.6);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #2a4b6c;
+        }
+        
+        .planet-facts h3 {
+            margin-bottom: 15px;
+            color: #9d4edd;
+            font-size: 1.4rem;
+        }
+        
+        .planet-facts ul {
+            padding-left: 20px;
+        }
+        
+        .planet-facts li {
+            margin-bottom: 10px;
+            position: relative;
+        }
+        
+        .planet-facts li:before {
+            content: '➔';
+            color: #4aa9e2;
+            position: absolute;
+            left: -20px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px 30px;
+            background: #050a15;
+            border-top: 1px solid #1a2a3a;
+            margin-top: 40px;
+        }
+        
+        footer p {
+            margin: 10px 0;
+            color: #8899aa;
+        }
+        
+        @media (max-width: 900px) {
+            .planet-content {
+                grid-template-columns: 1fr;
+            }
+            
+            #solar-system-container {
+                height: 60vh;
+            }
+            
+            .planet-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .planet-icon {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .header-subtitle {
+                font-size: 1rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .planet-name {
+                font-size: 1.7rem;
+            }
+            
+            #planet-info {
+                left: 10px;
+                right: 10px;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Explorando o Sistema Solar em 3D</h1>
+        <p class="header-subtitle">Uma jornada interativa por todos os planetas do nosso sistema solar, com documentário completo</p>
+    </header>
+    
+    <div id="solar-system-container">
+        <div id="planet-info">
+            <h2 id="info-name">Sistema Solar</h2>
+            <p id="info-desc">Passe o mouse sobre os planetas para obter informações. Use a roda do mouse para zoom.</p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2 class="section-title">Documentário do Sistema Solar</h2>
+        
+        <div class="intro-text">
+            <p>Nosso sistema solar é composto por uma estrela - o Sol - oito planetas, mais de 140 luas, e uma multitude de cometas, asteroides e outros objetos celestes. Todos gravitam em torno do Sol, formando um dos sistemas planetários mais fascinantes do universo conhecido.</p>
+        </div>
+        
+        <div class="planet-card">
+            <div class="planet-header">
+                <div class="planet-icon" style="background: linear-gradient(45deg, #ff8c00, #ff6600); box-shadow: 0 0 25px #ff6600;">☀️</div>
+                <h2 class="planet-name">Sol</h2>
+            </div>
+            <div class="planet-content">
+                <div class="planet-desc">
+                    <p>O Sol é a estrela no centro do nosso sistema solar. É uma esfera quase perfeita de plasma quente, aquecida até incandescer pela fusão nuclear em seu núcleo, irradiando energia principalmente como luz visível e radiação infravermelha.</p>
+                    <p>Com um diâmetro de aproximadamente 1,39 milhões de quilômetros, o Sol é 109 vezes maior que a Terra e representa 99,86% da massa total do sistema solar. A energia do Sol, na forma de luz solar, sustenta quase toda a vida na Terra através da fotossíntese e regula o clima da Terra e sua meteorologia.</p>
+                </div>
+                <div class="planet-facts">
+                    <h3>Características Principais</h3>
+                    <ul>
+                        <li>Tipo: Estrela anã amarela (G2V)</li>
+                        <li>Idade: Cerca de 4,6 bilhões de anos</li>
+                        <li>Temperatura superficial: 5.500°C</li>
+                        <li>Temperatura do núcleo: 15 milhões °C</li>
+                        <li>Composição: 74% hidrogênio, 24% hélio</li>
+                        <li>Distância da Terra: 149,6 milhões de km</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="planet-card">
+            <div class="planet-header">
+                <div class="planet-icon" style="background: linear-gradient(45deg, #8c8c8c, #666666); box-shadow: 0 0 15px #8c8c8c;">☿</div>
+                <h2 class="planet-name">Mercúrio</h2>
+            </div>
+            <div class="planet-content">
+                <div class="planet-desc">
+                    <p>Mercúrio é o menor e mais interno planeta do Sistema Solar, orbitando o Sol a cada 87,969 dias terrestres. Sua órbita tem a maior excentricidade e seu eixo a menor inclinação do Sistema Solar.</p>
+                    <p>Mercúrio não possui satélites naturais nem atmosfera substancial, mas possui um campo magnético fraco e uma superfície repleta de crateras de impacto, muito similar à Lua. Por estar tão próximo do Sol, Mercúrio experimenta as maiores variações de temperatura entre os planetas, variando de 430°C durante o dia para -180°C à noite.</p>
+                </div>
+                <div class="planet-facts">
+                    <h3>Características Principais</h3>
+                    <ul>
+                        <li>Diâmetro: 4.879 km</li>
+                        <li>Distância do Sol: 57,9 milhões de km</li>
+                        <li>Período orbital: 88 dias terrestres</li>
+                        <li>Período de rotação: 59 dias terrestres</li>
+                        <li>Temperatura: -173°C a 427°C</li>
+                        <li>Satélites naturais: Nenhum</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="planet-card">
+            <div class="planet-header">
+                <div class="planet-icon" style="background: linear-gradient(45deg, #e6b87a, #d99c4c); box-shadow: 0 0 15px #e6b87a;">♀</div>
+                <h2 class="planet-name">Vênus</h2>
+            </div>
+            <div class="planet-content">
+                <div class="planet-desc">
+                    <p>Vênus é o segundo planeta do Sistema Solar em ordem de distância a partir do Sol. É o planeta mais quente do sistema solar, com temperaturas superficiais capazes de derreter chumbo, devido ao forte efeito estufa de sua atmosfera densa composta principalmente por dióxido de carbono.</p>
+                    <p>Vênus é um dos dois únicos planetas no Sistema Solar que têm rotação retrógrada, meaning it rotates in the opposite direction to its orbit around the Sun. Vênus é muitas vezes chamado de "estrela da manhã" ou "estrela da tarde" porque é geralmente visível a olho nu durante o amanhecer ou o crepúsculo.</p>
+                </div>
+                <div class="planet-facts">
+                    <h3>Características Principais</h3>
+                    <ul>
+                        <li>Diâmetro: 12.104 km</li>
+                        <li>Distância do Sol: 108,2 milhões de km</li>
+                        <li>Período orbital: 225 dias terrestres</li>
+                        <li>Período de rotação: 243 dias terrestres</li>
+                        <li>Temperatura média: 462°C</li>
+                        <li>Pressão atmosférica: 92 vezes a da Terra</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="planet-card">
+            <div class="planet-header">
+                <div class="planet-icon" style="background: linear-gradient(45deg, #4a7ea8, #2a5c8a); box-shadow: 0 0 15px #4a7ea8;">🌍</div>
+                <h2 class="planet-name">Terra</h2>
+            </div>
+            <div class="planet-content">
+                <div class="planet-desc">
+                    <p>A Terra é o terceiro planeta mais próximo do Sol, o mais denso e o quinto maior dos oito planetas do Sistema Solar. É também o maior dos quatro planetas telúricos.</p>
+                    <p>É o único corpo celeste conhecido que abriga vida. Cerca de 71% da superfície terrestre está coberta por água em estado líquido, uma característica única entre os planetas do Sistema Solar. A Terra interage com outros objetos no espaço, especialmente o Sol e a Lua, e completa uma órbita around the Sun a cada 365,25 dias.</p>
+                </div>
+                <div class="planet-facts">
+                    <h3>Características Principais</h3>
+                    <ul>
+                        <li>Diâmetro: 12.742 km</li>
+                        <li>Distância do Sol: 149,6 milhões de km</li>
+                        <li>Período orbital: 365,25 dias</li>
+                        <li>Período de rotação: 23h 56min</li>
+                        <li>Temperatura média: 15°C</li>
+                        <li>Satélite natural: 1 (Lua)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="planet-card">
+            <div class="planet-header">
+                <div class="planet-icon" style="background: linear-gradient(45deg, #c1440e, #a53a0c); box-shadow: 0 0 15px #c1440e;">♂</div>
+                <h2 class="planet-name">Marte</h2>
+            </div>
+            <div class="planet-content">
+                <div class="planet-desc">
+                    <p>Marte é o quarto planeta a partir do Sol, o segundo menor do Sistema Solar. É frequentemente descrito como o "Planeta Vermelho" devido à sua aparência característica, causada por óxido de ferro em sua superfície.</p>
+                    <p>Marte é um planeta rochoso com uma atmosfera fina, com características de superfície que lembram tanto as crateras de impacto da Lua quanto vulcões, vales, desertos e calotas polares da Terra. Marte tem duas luas pequenas e de forma irregular, Fobos e Deimos, que podem ser asteroides capturados.</p>
+                </div>
+                <div class="planet-facts">
+                    <h3>Características Principais</h3>
+                    <ul>
+                        <li>Diâmetro: 6.779 km</li>
+                        <li>Distância do Sol: 227,9 milhões de km</li>
+                        <li>Período orbital: 687 dias terrestres</li>
+                        <li>Período de rotação: 24h 37min</li>
+                        <li>Temperatura média: -63°C</li>
+                        <li>Satélites naturais: 2 (Fobos e Deimos)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="planet-card">
+            <div class="planet-header">
+                <div class="planet-icon" style="background: linear-gradient(45deg, #d8ca9d, #c4b589); box-shadow: 0 0 20px #d8ca9d;">♃</div>
+                <h2 class="planet-name">Júpiter</h2>
+            </div>
+            <div class="planet-content">
+                <div class="planet-desc">
+                    <p>Júpiter é o quinto planeta a partir do Sol e o maior do Sistema Solar. É um gigante gasoso com uma massa um milésimo da do Sol, mas duas vezes e meia a massa de todos os outros planetas juntos.</p>
+                    <p>Júpiter é um dos objetos mais brilhantes visíveis a olho nu no céu noturno e é conhecido desde a antiguidade. O planeta é composto principalmente de hidrogênio e hélio. A famosa Grande Mancha Vermelha é uma tempestade gigante que existe há pelo menos 400 anos.</p>
+                </div>
+                <div class="planet-facts">
+                    <h3>Características Principais</h3>
+                    <ul>
+                        <li>Diâmetro: 139.820 km</li>
+                        <li>Distância do Sol: 778,5 milhões de km</li>
+                        <li>Período orbital: 11,9 anos terrestres</li>
+                        <li>Período de rotação: 9h 56min</li>
+                        <li>Temperatura média: -108°C</li>
+                        <li>Satélites naturais: 79 conhecidas</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="planet-card">
+            <div class="planet-header">
+                <div class="planet-icon" style="background: linear-gradient(45deg, #e3cf9f, #d9c189); box-shadow: 0 0 20px #e3cf9f;">♄</div>
+                <h2 class="planet-name">Saturno</h2>
+            </div>
+            <div class="planet-content">
+                <div class="planet-desc">
+                    <p>Saturno é o sexto planeta a partir do Sol e o segundo maior no Sistema Solar, depois de Júpiter. É um gigante gasoso com um raio médio cerca de nove vezes o da Terra.</p>
+                    <p>Saturno é mais conhecido por seu proeminente sistema de anéis, que são compostos principalmente de partículas de gelo com uma menor quantidade de detritos rochosos e poeira. Saturno tem 82 luas, das quais Titan é a maior e a única lua do Sistema Solar com uma atmosfera substancial.</p>
+                </div>
+                <div class="planet-facts">
+                    <h3>Características Principais</h3>
+                    <ul>
+                        <li>Diâmetro: 116.460 km</li>
+                        <li>Distância do Sol: 1,43 bilhões de km</li>
+                        <li>Período orbital: 29,5 anos terrestres</li>
+                        <li>Período de rotação: 10h 42min</li>
+                        <li>Temperatura média: -138°C</li>
+                        <li>Satélites naturais: 82 conhecidas</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="planet-card">
+            <div class="planet-header">
+                <div class="planet-icon" style="background: linear-gradient(45deg, #a1c1ce, #87b1c1); box-shadow: 0 0 15px #a1c1ce;">♅</div>
+                <h2 class="planet-name">Urano</h2>
+            </div>
+            <div class="planet-content">
+                <div class="planet-desc">
+                    <p>Urano é o sétimo planeta a partir do Sol. Tem o terceiro maior raio planetário e quarta maior massa planetária no Sistema Solar. Urano é similar em composição a Netuno, e ambos têm composições químicas diferentes dos maiores gigantes gasosos Júpiter e Saturno.</p>
+                    <p>Urano tem um eixo de rotação inclinado quase paralelo ao plano orbital, fazendo com que ele gire de lado. Esta orientação única causa variações extremas sazonais em seu clima. Urano tem um sistema de anéis fracos e 27 luas conhecidas, nomeadas principalmente a partir de personagens das obras de Shakespeare e Alexander Pope.</p>
+                </div>
+                <div class="planet-facts">
+                    <h3>Características Principais</h3>
+                    <ul>
+                        <li>Diâmetro: 50.724 km</li>
+                        <li>Distância do Sol: 2,87 bilhões de km</li>
+                        <li>Período orbital: 84 anos terrestres</li>
+                        <li>Período de rotação: 17h 14min</li>
+                        <li>Temperatura média: -195°C</li>
+                        <li>Satélites naturais: 27 conhecidas</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="planet-card">
+            <div class="planet-header">
+                <div class="planet-icon" style="background: linear-gradient(45deg, #3f62ce, #2a4bbd); box-shadow: 0 0 15px #3f62ce;">♆</div>
+                <h2 class="planet-name">Netuno</h2>
+            </div>
+            <div class="planet-content">
+                <div class="planet-desc">
+                    <p>Netuno é o oitavo e mais distante planeta do Sol no Sistema Solar. É o quarto maior planeta em diâmetro e o terceiro mais massivo. Netuno é 17 vezes a massa da Terra e ligeiramente mais massivo que seu planeta gêmeo Urano.</p>
+                    <p>Netuno é similar em composição a Urano, e ambos são compostos de gelos e rochas com cerca de 15% de hidrogênio e um pouco de hélio. Netuno tem os ventos mais fortes de qualquer planeta no Sistema Solar, com velocidades medidas até 2.100 km/h. Netuno tem um sistema de anéis fracos e 14 luas conhecidas, sendo a maior delas Tritão.</p>
+                </div>
+                <div class="planet-facts">
+                    <h3>Características Principais</h3>
+                    <ul>
+                        <li>Diâmetro: 49.244 km</li>
+                        <li>Distância do Sol: 4,5 bilhões de km</li>
+                        <li>Período orbital: 165 anos terrestres</li>
+                        <li>Período de rotação: 16h 6min</li>
+                        <li>Temperatura média: -214°C</li>
+                        <li>Satélites naturais: 14 conhecidas</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <footer>
+        <p>Documentário Interativo do Sistema Solar 3D © 2023</p>
+        <p>Desenvolvido com Three.js para visualização 3D | Todos os direitos reservados</p>
+    </footer>
+
+    <script>
+        // Configuração básica do Three.js
+        let scene, camera, renderer;
+        let planets = {};
+        let animationId;
+        let isPlaying = true;
+        
+        // Inicializar a cena
+        function init() {
+            // Criar cena
+            scene = new THREE.Scene();
+            
+            // Criar câmera
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / (window.innerHeight * 0.7), 0.1, 1000);
+            camera.position.z = 40;
+            
+            // Criar renderizador
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight * 0.7);
+            renderer.setClearColor(0x000000, 0);
+            document.getElementById('solar-system-container').appendChild(renderer.domElement);
+            
+            // Adicionar estrelas de fundo
+            addStars();
+            
+            // Criar sistema solar
+            createSolarSystem();
+            
+            // Adicionar iluminação
+            const ambientLight = new THREE.AmbientLight(0x333333);
+            scene.add(ambientLight);
+            
+            const sunlight = new THREE.PointLight(0xffffff, 1.5, 300, 1.5);
+            sunlight.position.set(0, 0, 0);
+            scene.add(sunlight);
+            
+            // Configurar controles de orbita (para movimento do mouse)
+            setupMouseControls();
+            
+            // Iniciar animação
+            animate();
+            
+            // Configurar eventos
+            window.addEventListener('resize', onWindowResize);
+        }
+        
+        // Adicionar estrelas de fundo
+        function addStars() {
+            const starGeometry = new THREE.BufferGeometry();
+            const starMaterial = new THREE.PointsMaterial({
+                color: 0xffffff,
+                size: 0.2,
+                sizeAttenuation: true
+            });
+            
+            const starVertices = [];
+            for (let i = 0; i < 10000; i++) {
+                const x = (Math.random() - 0.5) * 2000;
+                const y = (Math.random() - 0.5) * 2000;
+                const z = (Math.random() - 0.5) * 2000;
+                starVertices.push(x, y, z);
+            }
+            
+            starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+            const stars = new THREE.Points(starGeometry, starMaterial);
+            scene.add(stars);
+        }
+        
+        // Criar sistema solar
+        function createSolarSystem() {
+            // Criar sol
+            const sunGeometry = new THREE.SphereGeometry(4, 32, 32);
+            const sunMaterial = new THREE.MeshBasicMaterial({
+                color: 0xff9900,
+                emissive: 0xff6600,
+                emissiveIntensity: 0.8
+            });
+            const sun = new THREE.Mesh(sunGeometry, sunMaterial);
+            scene.add(sun);
+            
+            // Criar planetas
+            createPlanet("Mercúrio", 7, 0.4, 0x8c8c8c, 0.04);
+            createPlanet("Vênus", 10, 0.9, 0xe6b87a, 0.015);
+            createPlanet("Terra", 13, 1, 0x4a7ea8, 0.01);
+            createPlanet("Marte", 16, 0.5, 0xc1440e, 0.008);
+            createPlanet("Júpiter", 22, 2.2, 0xd8ca9d, 0.004);
+            createPlanet("Saturno", 28, 1.9, 0xe3cf9f, 0.003);
+            createPlanet("Urano", 34, 1.2, 0xa1c1ce, 0.002);
+            createPlanet("Netuno", 40, 1.2, 0x3f62ce, 0.001);
+            
+            // Adicionar anéis a Saturno
+            const ringGeometry = new THREE.RingGeometry(2.5, 3.5, 64);
+            const ringMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0xf0e6b2, 
+                side: THREE.DoubleSide,
+                opacity: 0.8,
+                transparent: true
+            });
+            const rings = new THREE.Mesh(ringGeometry, ringMaterial);
+            rings.rotation.x = Math.PI / 2;
+            planets["Saturno"].group.add(rings);
+        }
+        
+        // Criar um planeta
+        function createPlanet(name, distance, size, color, speed) {
+            const group = new THREE.Group();
+            
+            const geometry = new THREE.SphereGeometry(size, 32, 32);
+            const material = new THREE.MeshPhongMaterial({ color: color });
+            const planet = new THREE.Mesh(geometry, material);
+            planet.position.x = distance;
+            
+            // Adicionar aura/glow around the planet
+            const glowGeometry = new THREE.SphereGeometry(size * 1.1, 32, 32);
+            const glowMaterial = new THREE.MeshBasicMaterial({
+                color: color,
+                transparent: true,
+                opacity: 0.3
+            });
+            const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+            planet.add(glow);
+            
+            group.add(planet);
+            scene.add(group);
+            
+            planets[name] = {
+                mesh: planet,
+                group: group,
+                speed: speed,
+                distance: distance,
+                originalColor: color
+            };
+            
+            // Adicionar evento de mouse para mostrar informações
+            planet.userData = { planetName: name };
+        }
+        
+        // Animação
+        function animate() {
+            animationId = requestAnimationFrame(animate);
+            
+            if (isPlaying) {
+                // Rotacionar planetas em torno do sol
+                for (const [name, planet] of Object.entries(planets)) {
+                    planet.group.rotation.y += planet.speed;
+                }
+            }
+            
+            renderer.render(scene, camera);
+        }
+        
+        // Ajustar ao redimensionar a janela
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / (window.innerHeight * 0.7);
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight * 0.7);
+        }
+        
+        // Configurar interação com mouse
+        function setupMouseControls() {
+            const planetInfo = document.getElementById('planet-info');
+            const infoName = document.getElementById('info-name');
+            const infoDesc = document.getElementById('info-desc');
+            
+            // Dados para as informações dos planetas
+            const planetData = {
+                "Mercúrio": "O menor planeta do sistema solar e o mais próximo do Sol. Temperaturas extremas variam de 427°C durante o dia para -173°C à noite.",
+                "Vênus": "O planeta mais quente do sistema solar com uma temperatura média de 462°C. Conhecido como a estrela da manhã ou estrela da tarde.",
+                "Terra": "Nosso planeta natal, o único conhecido por abrigar vida. 71% de sua superfície é coberta por água.",
+                "Marte": "Conhecido como o Planeta Vermelho. Possui as maiores tempestades de poeira do sistema solar e dois pequenos satélites naturais.",
+                "Júpiter": "O maior planeta do sistema solar, um gigante gasoso com uma famosa Grande Mancha Vermelha - uma tempestade gigantesca.",
+                "Saturno": "Famoso por seus impressionantes anéis. É o segundo maior planeta e o menos denso de todos os planetas.",
+                "Urano": "Um gigante de gelo com um eixo de rotação tão inclinado que parece girar de lado. Possui um tom azul-esverdeado característico.",
+                "Netuno": "O planeta mais distante do Sol e o mais ventoso, com ventos que podem atingir 2.100 km/h. Um gigante de gelo como Urano.",
+                "Sol": "A estrela central do nosso sistema solar. Responsável por 99,86% da massa total do sistema e fonte de energia para a vida na Terra."
+            };
+            
+            // Event listeners para interação com mouse
+            renderer.domElement.addEventListener('mousemove', (event) => {
+                // Simulação de detecção de planeta (em uma implementação real usaria Raycaster)
+                const mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+                const mouseY = -(event.clientY / (window.innerHeight * 0.7)) * 2 + 1;
+                
+                // Em uma implementação completa, usaríamos Raycaster para detectar planetas
+                // Aqui é uma simulação simples baseada na posição do mouse
+                let detectedPlanet = null;
+                
+                for (const [name, planet] of Object.entries(planets)) {
+                    const planetPos = new THREE.Vector3();
+                    planet.mesh.getWorldPosition(planetPos);
+                    const screenPos = planetPos.clone().project(camera);
+                    
+                    const dx = Math.abs(mouseX - screenPos.x);
+                    const dy = Math.abs(mouseY - screenPos.y);
+                    
+                    if (dx < 0.05 && dy < 0.05) {
+                        detectedPlanet = name;
+                        break;
+                    }
+                }
+                
+                if (detectedPlanet) {
+                    planetInfo.style.display = 'block';
+                    infoName.textContent = detectedPlanet;
+                    infoDesc.textContent = planetData[detectedPlanet] || "Informações sobre este planeta.";
+                    
+                    // Destacar planeta
+                    for (const [name, planet] of Object.entries(planets)) {
+                        planet.mesh.material.color.setHex(name === detectedPlanet ? 0xffffff : planet.originalColor);
+                    }
+                } else {
+                    planetInfo.style.display = 'none';
+                    
+                    // Restaurar cores originais
+                    for (const [name, planet] of Object.entries(planets)) {
+                        planet.mesh.material.color.setHex(planet.originalColor);
+                    }
+                }
+            });
+            
+            // Zoom com roda do mouse
+            renderer.domElement.addEventListener('wheel', (event) => {
+                event.preventDefault();
+                camera.position.z += event.deltaY * 0.05;
+                camera.position.z = Math.max(20, Math.min(100, camera.position.z));
+            });
+        }
+        
+        // Iniciar quando a página carregar
+        window.onload = init;
+    </script>
+</body>
+</html>
